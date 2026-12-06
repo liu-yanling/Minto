@@ -1,0 +1,163 @@
+{
+  "name": "minto",
+  "version": "0.4.1",
+  "private": false,
+  "description": "Minto AI product image and visual content workspace",
+  "author": "Minto contributors",
+  "license": "MIT",
+  "homepage": "https://github.com/liu-yanling/Minto",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/liu-yanling/Minto.git"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "test": "node scripts/run-tests.cjs",
+    "test:browser": "node tests/browser/regression.cjs",
+    "test:all": "npm test && npm run lint && npm run test:browser",
+    "test:detail": "tsx --test tests/workflow-v4.test.ts tests/workflow-v4-recovery.test.ts tests/content-review-v4.test.ts tests/image-prompts-v4.test.ts tests/workflow-v5.test.ts tests/workflow-v5-recovery.test.ts tests/product-identity.test.ts tests/model-rendered-pages.test.ts",
+    "dev": "node ./scripts/run-next-safe.cjs dev",
+    "build": "npm run docs:sync && npm run prisma:generate && node ./scripts/run-next-safe.cjs build",
+    "start": "node ./scripts/run-next-safe.cjs start",
+    "desktop:start": "node ./scripts/build-desktop.cjs start",
+    "build:desktop": "npm run docs:sync && npm run prisma:generate && node ./scripts/build-desktop.cjs prepare",
+    "docs:sync": "node ./scripts/sync-public-docs.cjs",
+    "dist:mac": "npm run build:desktop && electron-builder --mac dmg zip --arm64 --publish never",
+    "dist:win": "npm run build:desktop && electron-builder --win nsis --x64 --publish never",
+    "dist:green": "npm run build:desktop && electron-builder --win zip --x64 --publish never",
+    "dist:all-win": "npm run build:desktop && electron-builder --win nsis zip --x64 --publish never",
+    "smoke:desktop": "node ./scripts/smoke-desktop.cjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit --noFallthroughCasesInSwitch --allowUnreachableCode false --allowUnusedLabels false",
+    "prisma:generate": "node ./scripts/run-prisma-safe.cjs generate",
+    "prisma:migrate": "node ./scripts/apply-prisma-migrations.cjs",
+    "prisma:deploy": "node ./scripts/apply-prisma-migrations.cjs"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
+    "@prisma/client": "^6.19.2",
+    "@radix-ui/react-alert-dialog": "^1.1.14",
+    "@radix-ui/react-dialog": "^1.1.14",
+    "@radix-ui/react-label": "^2.1.7",
+    "@radix-ui/react-scroll-area": "^1.2.9",
+    "@radix-ui/react-select": "^2.2.5",
+    "@radix-ui/react-separator": "^1.1.7",
+    "@radix-ui/react-slot": "^1.2.3",
+    "@radix-ui/react-tabs": "^1.1.12",
+    "@radix-ui/react-toast": "^1.2.14",
+    "archiver": "^7.0.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "jszip": "3.10.2",
+    "lucide-react": "^0.511.0",
+    "nanoid": "^5.1.5",
+    "next": "^14.2.35",
+    "openai": "^7.15.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-hook-form": "^7.65.0",
+    "sharp": "^0.35.4",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.3.0",
+    "zod": "^4.1.11",
+    "zustand": "^5.0.8"
+  },
+  "devDependencies": {
+    "@types/archiver": "^7.0.0",
+    "@types/node": "^20.17.30",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "autoprefixer": "^10.4.21",
+    "electron": "^35.2.2",
+    "electron-builder": "^26.8.1",
+    "postcss": "^8.4.49",
+    "prisma": "^6.19.2",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.23.13",
+    "typescript": "^5.8.3",
+    "playwright-core": "1.60.0"
+  },
+  "build": {
+    "appId": "com.mxpage.app",
+    "productName": "Minto",
+    "asar": false,
+    "npmRebuild": false,
+    "asarUnpack": [
+      ".next-desktop/standalone/node_modules/.prisma/**/*",
+      ".next-desktop/standalone/node_modules/@prisma/**/*"
+    ],
+    "directories": {
+      "output": "dist-desktop",
+      "buildResources": "public"
+    },
+    "files": [
+      "desktop/**/*",
+      ".next-desktop/standalone/**/*",
+      ".next-desktop/static/**/*",
+      "scripts/runtime-paths.cjs",
+      "scripts/apply-prisma-migrations.cjs",
+      "package.json",
+      "!**/.env*",
+      "!**/*.db",
+      "!**/*.db-*",
+      "!**/storage/**/*",
+      "!**/test-reports/**/*",
+      "!**/test-output/**/*",
+      "!**/*.log"
+    ],
+    "extraResources": [
+      {
+        "from": "public/minto-icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "win": {
+      "icon": "public/minto-icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Minto-${version}-windows-${arch}.${ext}"
+    },
+    "mac": {
+      "category": "public.app-category.graphics-design",
+      "target": [
+        "zip"
+      ],
+      "icon": "public/minto-icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Minto-${version}-macos-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "public/minto-icon.ico",
+      "uninstallerIcon": "public/minto-icon.ico",
+      "installerHeaderIcon": "public/minto-icon.ico"
+    }
+  }
+}

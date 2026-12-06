@@ -1,0 +1,63 @@
+# Minto
+
+> Locally deployable AI product image and visual-content workspace. Current edition: metallic-blue UI and browser-only provider credentials. MIT terms and copyright notice are retained in LICENSE.
+
+## Repository and documentation
+
+- Repository: https://github.com/liu-yanling/Minto
+- Chinese guide: README.md; English guide: README.en.md
+- Source runtime: Node.js 24, Next.js 14, React 18, TypeScript, Prisma/SQLite
+- Start: npm ci; copy .env.example to .env; set APP_SECRET; npm run prisma:generate; npm run prisma:migrate; npm run dev
+- No Minto desktop installer has been published. Electron build sources remain available; desktop packaging needs separate platform validation.
+
+## Four workspaces
+
+- 商品素材生成: upload original product photos, review facts and prompts, approve a style sample, then generate/export hero and detail images.
+- 素材图文翻译: translate text inside existing product/detail images, with single, multiple and folder modes. This is not prompt generation.
+- 通用平台图文: existing social-image workflow producing images, title, caption and hashtags; default 3:4 portrait images, 1–8 pages. Adapt output to the intended platform before publication.
+- 历史记录: reopen saved work, continue editing, inspect unfinished tasks and download outputs.
+- Automatic publishing, video generation and comic production are not included.
+
+## Current customization
+
+- Name/logo: lib/brand.ts and public/minto-metal-logo.svg; PNG and ICO versions included.
+- Theme: deep navy and steel-blue surfaces, silver text and ice-blue accents, with metallic edge highlights. Defaults to dark mode; optional silver-blue light mode. Theme preference key: minto-theme:metal-v1.
+- Existing app IDs, browser credential keys and desktop data paths remain compatible. License notice is retained, without an in-product attribution panel.
+- UI copy: lib/workspace-copy.ts. Routes and internal workflow IDs remain stable.
+
+## Provider integration
+
+- Unified Ark: Doubao Seed 2.1 Lite text/vision/planning via Responses; Seedream 5.0 Flash generation and reference-image editing.
+- Integration record uses catalog IDs doubao-seed-2-1-lite-260915 and doubao-seedream-5-0-flash-260915. The account must activate its model and have sufficient balance. A catalog listing is not proof of inference access.
+- Base URL: https://ark.cn-beijing.volces.com/api/v3
+- An independent primary text provider such as DeepSeek can also be retained, with a separate Ark image key.
+- Credentials stay in browser/request context; never commit keys, local databases, storage files or logs.
+- Explicit Ark HTTP 403 account-overdue errors show billing guidance. No automatic retry or protocol/model fallback for potentially billed requests.
+- Supported protocols and image-parameter limits: docs/provider-compatibility.md and docs/releases/local-seedream.md.
+
+## Workflow invariants
+
+- New product workflows use V5; existing V4 checkpoints retain their recovery behavior.
+- Persist the request ID before dispatch; preserve completed plans, prompts, images and upstream task IDs.
+- Prompt approval and style-sample approval are separate explicit gates. Ordinary resume does not approve them.
+- Unknown outcomes require explicit paid-retry authorization. Query-only image recovery must not submit a new generation request.
+- Tests use mocked providers and isolated temporary databases. Archived live acceptance reports are historical evidence, not new validation of this edition.
+- Local deployment still sends inputs to the selected model service and incurs its charges.
+
+## Technical references
+
+- docs/reference/product-guide.md
+- docs/releases/local-ui-refresh.md
+- docs/releases/local-seedream.md
+- docs/detail-experience/v5-workflow.md
+- docs/workflow-v4-reliability.md
+- docs/translation-workflow.md
+- docs/batch-detail-workflow.md
+- docs/global-task-queue.md
+- docs/api-billing.md
+- docs/data-management.md
+- docs/optimization-acceptance.md
+- docs/examples/README.md (archived examples)
+- docs/screenshots/README.md (archived UI and walkthrough)
+- AGENTS.md
+- LICENSE
